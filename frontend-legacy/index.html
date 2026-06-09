@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ScriptFlow | Premium Screenwriting & Collaboration Platform</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- FontAwesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Chart.js for beautiful analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- CSS Styling -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="theme-dark">
+
+  <!-- Header / Navigation -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="logo">
+        <span class="logo-text">Script<span class="logo-accent">Flow</span></span>
+      </div>
+      <div class="project-info">
+        <div class="project-selector-wrapper">
+          <select id="project-select" class="project-dropdown">
+            <!-- Dynamically populated -->
+          </select>
+        </div>
+        <div class="save-status" id="save-status">
+          <i class="fa-solid fa-cloud-check"></i> Saved
+        </div>
+      </div>
+    </div>
+
+    <!-- View Navigation -->
+    <nav class="view-nav">
+      <button class="nav-tab active" data-view="editor" id="tab-editor">
+        <i class="fa-solid fa-pen-nib"></i> Editor
+      </button>
+      <button class="nav-tab" data-view="storyboard" id="tab-storyboard">
+        <i class="fa-solid fa-rectangle-list"></i> Storyboard
+      </button>
+      <button class="nav-tab" data-view="database" id="tab-database">
+        <i class="fa-solid fa-users"></i> Cast & Crew
+      </button>
+      <button class="nav-tab" data-view="stats" id="tab-stats">
+        <i class="fa-solid fa-chart-pie"></i> Analytics
+      </button>
+      <button class="nav-tab" data-view="transactions" id="tab-transactions">
+        <i class="fa-solid fa-receipt"></i> Transactions
+      </button>
+    </nav>
+
+    <!-- Header Actions -->
+    <div class="header-right">
+      <button class="btn btn-collab pulsing" id="btn-header-ai" style="margin-right: 8px; background: linear-gradient(135deg, var(--accent-color) 0%, #b2932f 100%); box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);">
+        <i class="fa-solid fa-wand-magic-sparkles"></i> <span>AI Assist</span>
+      </button>
+      <button class="btn btn-collab pulsing" id="btn-duet">
+        <i class="fa-solid fa-user-group"></i> <span>Duet Mode</span>
+      </button>
+      
+      <div class="dropdown-wrapper">
+        <button class="btn btn-secondary dropdown-trigger" id="btn-export">
+          <i class="fa-solid fa-file-export"></i> Export <i class="fa-solid fa-chevron-down btn-arrow"></i>
+        </button>
+        <div class="dropdown-menu" id="export-menu">
+          <button class="dropdown-item" id="export-pdf"><i class="fa-solid fa-file-pdf"></i> Print / PDF Screenplay</button>
+          <button class="dropdown-item" id="export-fountain"><i class="fa-solid fa-feather-pointed"></i> Fountain Markup (.fountain)</button>
+          <button class="dropdown-item" id="export-json"><i class="fa-solid fa-file-code"></i> ScriptFlow Project (.json)</button>
+        </div>
+      </div>
+
+      <div class="dropdown-wrapper">
+        <button class="btn btn-secondary dropdown-trigger" id="btn-import">
+          <i class="fa-solid fa-file-import"></i> Import <i class="fa-solid fa-chevron-down btn-arrow"></i>
+        </button>
+        <div class="dropdown-menu" id="import-menu">
+          <button class="dropdown-item" id="import-fountain-btn"><i class="fa-solid fa-feather-pointed"></i> Import Fountain File</button>
+          <button class="dropdown-item" id="import-json-btn"><i class="fa-solid fa-file-code"></i> Import ScriptFlow (.json)</button>
+          <input type="file" id="file-input" style="display: none;" accept=".fountain,.json,.txt">
+        </div>
+      </div>
+
+      <div class="user-profile-widget" id="user-profile-widget" style="display: none;">
+        <i class="fa-solid fa-user-astronaut user-avatar-icon"></i>
+        <span class="username-label" id="header-username">Guest</span>
+        <button class="btn btn-outline btn-sm" id="btn-logout" title="Log Out">
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
+      </div>
+
+      <div class="theme-picker">
+        <button class="theme-btn" id="theme-menu-btn" title="Change Theme">
+          <i class="fa-solid fa-palette"></i>
+        </button>
+        <div class="theme-dropdown" id="theme-dropdown">
+          <button class="theme-opt active" data-theme="dark"><span class="color-dot dark-dot"></span> Cocoa &amp; Cream</button>
+          <button class="theme-opt" data-theme="cyber"><span class="color-dot cyber-dot"></span> Cyberpunk</button>
+          <button class="theme-opt" data-theme="sepia"><span class="color-dot sepia-dot"></span> Sepia Archive</button>
+          <button class="theme-opt" data-theme="light"><span class="color-dot light-dot"></span> Minimalist Paper</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-container">
+    <!-- Left Sidebar: Scene Navigator / Outline -->
+    <aside class="sidebar-left" id="sidebar-left">
+      <div class="sidebar-header">
+        <h3>Outline</h3>
+        <button class="sidebar-toggle-btn" id="toggle-left-sidebar" title="Collapse Outline">
+          <i class="fa-solid fa-angles-left"></i>
+        </button>
+      </div>
+      <div class="sidebar-search">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input type="text" id="scene-search" placeholder="Filter scenes...">
+      </div>
+      <div class="scene-list-container">
+        <ul class="scene-list" id="scene-list-ul">
+          <!-- Dynamically populated scene nodes -->
+        </ul>
+      </div>
+      <div class="sidebar-footer">
+        <button class="btn btn-primary btn-block" id="btn-add-scene">
+          <i class="fa-solid fa-plus"></i> Add New Scene
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <main class="workspace">
+      
+      <!-- Editor View Panel -->
+      <section class="view-panel active-panel" id="panel-editor">
+        <div class="editor-header">
+          <div class="page-meta">
+            <span class="meta-item"><i class="fa-solid fa-file-lines"></i> <span id="stat-pages">1</span> Page(s)</span>
+            <span class="meta-item"><i class="fa-solid fa-keyboard"></i> <span id="stat-words">0</span> Words</span>
+            <span class="meta-item"><i class="fa-solid fa-clock"></i> <span id="stat-time">0m 0s</span> Est. Screenplay Time</span>
+          </div>
+          <div class="editor-modes-toggle">
+            <button class="btn-toggle active" id="btn-mode-page">Page Layout</button>
+            <button class="btn-toggle" id="btn-mode-flow">Continuous Flow</button>
+          </div>
+        </div>
+
+        <div class="editor-container" id="editor-scroller">
+          <!-- The Page Wrapper simulating actual Script Paper -->
+          <div class="screenplay-page-wrapper" id="page-wrapper-style">
+            <div class="screenplay-paper">
+              <!-- Content Editable Div -->
+              <div 
+                class="screenplay-editor" 
+                id="script-editor" 
+                contenteditable="true" 
+                spellcheck="true"
+                placeholder="INT. APARTMENT - NIGHT&#10;&#10;Write your scene headings here. Press TAB to change element type..."
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating element editor tool/selector helper at bottom -->
+        <div class="editor-bottom-bar">
+          <span class="label">Current Element:</span>
+          <div class="element-selectors" id="editor-elements-bar">
+            <button class="elem-select-btn" data-type="scene-heading" title="Scene Heading (Enter key/Tab)"><span class="kbd">S</span> Scene Heading</button>
+            <button class="elem-select-btn" data-type="action" title="Action (Enter key/Tab)"><span class="kbd">A</span> Action</button>
+            <button class="elem-select-btn" data-type="character" title="Character (Enter key/Tab)"><span class="kbd">C</span> Character</button>
+            <button class="elem-select-btn" data-type="parenthetical" title="Parenthetical (Enter key/Tab)"><span class="kbd">P</span> Parenthetical</button>
+            <button class="elem-select-btn" data-type="dialogue" title="Dialogue (Enter key/Tab)"><span class="kbd">D</span> Dialogue</button>
+            <button class="elem-select-btn" data-type="transition" title="Transition (Enter key/Tab)"><span class="kbd">T</span> Transition</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Storyboard View Panel -->
+      <section class="view-panel" id="panel-storyboard">
+        <div class="storyboard-header">
+          <h2>Storyboard (Index Cards)</h2>
+          <p>Drag and reorder your cards to rearrange scenes. Click any card to edit the scene synopsis.</p>
+        </div>
+        <div class="storyboard-canvas" id="storyboard-corkboard">
+          <!-- Dynamically populated cards -->
+        </div>
+      </section>
+
+      <!-- Database View Panel (Cast & Locations) -->
+      <section class="view-panel" id="panel-database">
+        <div class="db-header-bar">
+          <div class="db-title-section">
+            <h2>Screenplay Elements</h2>
+            <div class="db-tabs">
+              <button class="db-tab-btn active" data-db="characters" id="db-tab-chars">Characters</button>
+              <button class="db-tab-btn" data-db="locations" id="db-tab-locs">Locations</button>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="btn-add-db-item">
+            <i class="fa-solid fa-plus"></i> <span id="add-db-label">Add Character</span>
+          </button>
+        </div>
+
+        <div class="db-content">
+          <!-- Characters Panel -->
+          <div class="db-sub-panel active-db-panel" id="db-characters-view">
+            <div class="search-sort-bar">
+              <input type="text" id="char-search" class="db-search" placeholder="Search characters...">
+              <select id="char-sort" class="db-sort">
+                <option value="name">Name (A-Z)</option>
+                <option value="dialogue">Dialogue Count (High to Low)</option>
+              </select>
+            </div>
+            <div class="db-grid" id="char-cards-grid">
+              <!-- Dynamically populated character cards -->
+            </div>
+          </div>
+
+          <!-- Locations Panel -->
+          <div class="db-sub-panel" id="db-locations-view">
+            <div class="search-sort-bar">
+              <input type="text" id="loc-search" class="db-search" placeholder="Search locations...">
+              <select id="loc-sort" class="db-sort">
+                <option value="name">Name (A-Z)</option>
+                <option value="scenes">Scene Frequency</option>
+              </select>
+            </div>
+            <div class="db-grid" id="loc-cards-grid">
+              <!-- Dynamically populated location cards -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Analytics/Stats Panel -->
+      <section class="view-panel" id="panel-stats">
+        <div class="stats-header">
+          <h2>Script Analytics</h2>
+          <p>Get insights into your script pacing, character distribution, and structure.</p>
+        </div>
+        
+        <div class="stats-grid">
+          <!-- Metric Card Summary -->
+          <div class="stat-card stat-summary-card">
+            <h3>Script Overview</h3>
+            <div class="stats-summary-flex">
+              <div class="summary-metric">
+                <span class="metric-val" id="metric-total-pages">0</span>
+                <span class="metric-lbl">Total Pages</span>
+              </div>
+              <div class="summary-metric">
+                <span class="metric-val" id="metric-total-scenes">0</span>
+                <span class="metric-lbl">Total Scenes</span>
+              </div>
+              <div class="summary-metric">
+                <span class="metric-val" id="metric-total-dialogue-pct">0%</span>
+                <span class="metric-lbl">Dialogue Ratio</span>
+              </div>
+              <div class="summary-metric">
+                <span class="metric-val" id="metric-readability">Gunning Fog</span>
+                <span class="metric-lbl" id="metric-readability-score">Grade 8.4</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Scene Pacing Graph -->
+          <div class="stat-card">
+            <h3>Screenplay Composition</h3>
+            <div class="chart-container">
+              <canvas id="ratio-chart"></canvas>
+            </div>
+          </div>
+
+          <!-- Character Speak Counts Chart -->
+          <div class="stat-card full-width-card">
+            <h3>Dialogue Breakdown (Speaking Parts)</h3>
+            <div class="chart-container-large">
+              <canvas id="dialogue-chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Transactions View Panel -->
+      <section class="view-panel" id="panel-transactions">
+        <div class="stats-header">
+          <h2>Transaction History</h2>
+          <p>View all your payment transactions and billing details.</p>
+        </div>
+        <div class="transactions-list-card">
+          <table class="transactions-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Payment ID</th>
+                <th>Order ID</th>
+                <th>Method</th>
+                <th>Amount</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="transactions-table-body">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Right Sidebar: Collapsible Duet Panel -->
+    <aside class="sidebar-right collapsed" id="sidebar-right">
+      <div class="right-sidebar-header">
+        <div class="collab-users-indicator">
+          <i class="fa-solid fa-circle-nodes pulse-green"></i>
+          <span>Duet Session</span>
+        </div>
+        <button class="sidebar-close-btn" id="close-right-sidebar">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="right-sidebar-tabs">
+        <button class="collab-tab active" data-panel="collab-panel-chat">Duet Chat</button>
+        <button class="collab-tab" data-panel="collab-panel-sim">Simulator</button>
+        <button class="collab-tab" data-panel="collab-panel-ai">AI Assist</button>
+      </div>
+
+      <!-- Duet Chat Panel -->
+      <div class="collab-view-container active-collab-view" id="collab-panel-chat">
+        <div class="chat-container">
+          <div class="chat-messages" id="chat-messages-container">
+            <div class="chat-message system">
+              <span class="chat-text">Welcome to Duet Live Collaboration! Invite other writers to co-write scripts together in real time. Toggling the simulator starts a simulated writing partner "Leo".</span>
+            </div>
+          </div>
+          <div class="chat-input-wrapper">
+            <input type="text" id="chat-input" placeholder="Type message to co-writer...">
+            <button class="btn-chat-send" id="btn-chat-send"><i class="fa-solid fa-paper-plane"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Simulator Controls Panel -->
+      <div class="collab-view-container" id="collab-panel-sim">
+        <div class="simulator-controls">
+          <h4>Co-writer Simulation</h4>
+          <p class="description">Select a simulation scenario to see real-time co-authoring in action. ScriptFlow supports multi-cursor highlights, real-time typing inserts, and chat commentary.</p>
+          
+          <div class="scenario-buttons">
+            <button class="btn btn-outline btn-block" id="btn-sim-action">
+              <i class="fa-solid fa-keyboard"></i> Sim: Leo Writes Action
+            </button>
+            <button class="btn btn-outline btn-block" id="btn-sim-dialogue">
+              <i class="fa-solid fa-comments"></i> Sim: Leo Edits Dialogue
+            </button>
+            <button class="btn btn-outline btn-block" id="btn-sim-review">
+              <i class="fa-solid fa-check-double"></i> Sim: Leo Reviews Scene
+            </button>
+          </div>
+
+          <div class="simulation-status-box">
+            <span class="status-title">Simulation Engine:</span>
+            <div class="status-indicator-row">
+              <span class="status-dot id-stopped" id="sim-status-dot"></span>
+              <span id="sim-status-text">Idle</span>
+            </div>
+            <button class="btn btn-danger btn-sm btn-block hidden" id="btn-stop-sim">Stop Active Simulation</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Assist Panel -->
+      <div class="collab-view-container" id="collab-panel-ai">
+        <div class="simulator-controls">
+          <h4>Gemini AI Assistant</h4>
+          <p class="description">Enhance your screenplay using Gemini AI. Translate and format descriptions while keeping characters' dialogue intact.</p>
+          
+          <div class="form-group" style="margin-top: 12px;">
+            <label for="ai-api-key"><i class="fa-solid fa-key"></i> Gemini API Key</label>
+            <input type="password" id="ai-api-key" placeholder="Enter Gemini API Key" style="font-family: var(--font-mono); font-size: 12px;">
+          </div>
+          
+          <div class="form-group">
+            <label for="ai-country"><i class="fa-solid fa-earth-asia"></i> I'm from</label>
+            <select id="ai-country" style="font-size: 13px;">
+              <option value="India">India</option>
+            </select>
+          </div>
+          
+          <button class="btn btn-collab btn-block" id="btn-ai-localize">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Localize Screenplay
+          </button>
+          
+          <div class="simulation-status-box hidden" id="ai-status-box" style="margin-top: 16px; align-items: center; justify-content: center; text-align: center; gap: 8px;">
+            <i class="fa-solid fa-spinner fa-spin" style="color: var(--accent-color); font-size: 16px;"></i>
+            <span id="ai-status-text" style="font-size: 12px; font-weight: 500;">Gemini is rewriting action lines...</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- Float Command Menu Helper for Screenplay Commands (Slash Commands helper) -->
+  <div class="slash-command-menu" id="slash-menu">
+    <div class="slash-header">Change Screenplay Element:</div>
+    <div class="slash-item" data-type="scene-heading"><span class="slash-key">Scene Heading</span> (INT. / EXT.)</div>
+    <div class="slash-item" data-type="action"><span class="slash-key">Action</span> (Description of scene)</div>
+    <div class="slash-item" data-type="character"><span class="slash-key">Character</span> (Speaker name)</div>
+    <div class="slash-item" data-type="parenthetical"><span class="slash-key">Parenthetical</span> (Instruction for dialogue)</div>
+    <div class="slash-item" data-type="dialogue"><span class="slash-key">Dialogue</span> (Spoken words)</div>
+    <div class="slash-item" data-type="transition"><span class="slash-key">Transition</span> (CUT TO:, FADE IN:)</div>
+  </div>
+
+  <!-- Character / Location Modal Edit/Creation -->
+  <div class="modal" id="db-modal">
+    <div class="modal-content glassmorphism">
+      <div class="modal-header">
+        <h3 id="modal-title">Edit Character</h3>
+        <button class="close-modal-btn" id="close-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="db-form">
+          <input type="hidden" id="modal-item-id">
+          <input type="hidden" id="modal-item-type">
+          
+          <div class="form-group">
+            <label for="modal-name">Name</label>
+            <input type="text" id="modal-name" required placeholder="e.g. JOHN DOE, COFFEE SHOP">
+          </div>
+
+          <!-- Character-only fields -->
+          <div class="char-fields" id="modal-char-fields">
+            <div class="form-group">
+              <label for="modal-role">Role Description</label>
+              <select id="modal-role">
+                <option value="Protagonist">Protagonist</option>
+                <option value="Antagonist">Antagonist</option>
+                <option value="Deuteragonist">Deuteragonist</option>
+                <option value="Supporting">Supporting Character</option>
+                <option value="Minor">Minor Character</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="modal-bio">Bio & Motivation</label>
+              <textarea id="modal-bio" rows="4" placeholder="Describe character background, flaws, goals, and ticks..."></textarea>
+            </div>
+            <div class="form-group">
+              <label for="modal-traits">Key Traits (Comma separated)</label>
+              <input type="text" id="modal-traits" placeholder="e.g. Nervous, witty, sharp dresser">
+            </div>
+          </div>
+
+          <!-- Location-only fields -->
+          <div class="loc-fields" id="modal-loc-fields">
+            <div class="form-group">
+              <label for="modal-setting">Setting Type</label>
+              <select id="modal-setting">
+                <option value="Interior">Interior (INT.)</option>
+                <option value="Exterior">Exterior (EXT.)</option>
+                <option value="Int/Ext">Combined (INT./EXT.)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="modal-time">Standard Time of Day</label>
+              <select id="modal-time">
+                <option value="DAY">DAY</option>
+                <option value="NIGHT">NIGHT</option>
+                <option value="DAWN">DAWN</option>
+                <option value="DUSK">DUSK</option>
+                <option value="ANYTIME">ANYTIME/VARIOUS</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="modal-loc-notes">Visual Notes</label>
+              <textarea id="modal-loc-notes" rows="4" placeholder="Describe layout, color grading, lighting, ambient sound details..."></textarea>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btn-cancel-modal">Cancel</button>
+        <button class="btn btn-danger" id="btn-delete-modal">Delete Item</button>
+        <button class="btn btn-primary" id="btn-save-modal">Save Details</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Razorpay Payment Simulation Modal -->
+  <div class="modal" id="razorpay-modal">
+    <div class="modal-content rzp-modal-content">
+      <div class="rzp-header">
+        <div class="rzp-merchant-info">
+          <span class="rzp-merchant-logo">SF</span>
+          <div>
+            <h3>ScriptFlow Premium</h3>
+            <p>Upgrade to unlock special features</p>
+          </div>
+        </div>
+        <button class="close-modal-btn" id="close-rzp-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="rzp-body">
+        <div class="rzp-amount-row">
+          <span>Amount to Pay</span>
+          <span class="rzp-amount">₹499.00</span>
+        </div>
+        <div class="rzp-features-list">
+          <div class="rzp-feature-item">
+            <i class="fa-solid fa-circle-check"></i>
+            <span><strong>Gemini AI Assistant:</strong> Localize action descriptions and rewrite dialogues.</span>
+          </div>
+          <div class="rzp-feature-item">
+            <i class="fa-solid fa-circle-check"></i>
+            <span><strong>Live Duet Mode:</strong> Simulate real-time editing & chat with virtual co-writers.</span>
+          </div>
+          <div class="rzp-feature-item">
+            <i class="fa-solid fa-circle-check"></i>
+            <span><strong>Unlimited Workspace:</strong> Create and sync as many screenplays as you want.</span>
+          </div>
+        </div>
+        <div class="rzp-payment-methods">
+          <h4>Select Payment Method (Sandbox)</h4>
+          <div class="rzp-method active" id="rzp-method-sim">
+            <i class="fa-solid fa-flask"></i>
+            <div>
+              <strong>Razorpay Sandbox Mode</strong>
+              <p>Simulate instant payment verification</p>
+            </div>
+          </div>
+        </div>
+        <div id="rzp-error" class="auth-error-box hidden" style="font-size: 11px; padding: 8px;">
+          <!-- Error simulation -->
+        </div>
+      </div>
+      <div class="rzp-footer">
+        <button class="btn" id="btn-rzp-fail">Simulate Failure</button>
+        <button class="btn btn-primary" id="btn-rzp-success">Simulate Success</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Authentication Overlay Screen -->
+  <div class="auth-overlay" id="auth-overlay">
+    <script>
+      if (localStorage.getItem('scriptflow_logged_in') === 'true') {
+        document.getElementById('auth-overlay').classList.add('hidden');
+      }
+    </script>
+    <div class="auth-card">
+      <div class="auth-card-header">
+        <h2>ScriptFlow</h2>
+        <p id="auth-subtitle">Sign in to start writing screenplays</p>
+      </div>
+      <div class="auth-card-body">
+        <form id="auth-form">
+          <div class="form-group">
+            <label for="auth-username"><i class="fa-solid fa-user"></i> Username</label>
+            <input type="text" id="auth-username" required placeholder="Enter username" autocomplete="username">
+          </div>
+          <div class="form-group">
+            <label for="auth-password"><i class="fa-solid fa-lock"></i> Password</label>
+            <input type="password" id="auth-password" required placeholder="Enter password" autocomplete="current-password">
+          </div>
+          <div id="auth-error" class="auth-error-box hidden">
+            <!-- Error messages -->
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="btn-auth-submit">
+            Sign In
+          </button>
+        </form>
+      </div>
+      <div class="auth-card-footer">
+        <span id="auth-toggle-msg">Don't have an account?</span>
+        <button class="btn-link" id="btn-auth-toggle">Sign Up</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main scripts -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>

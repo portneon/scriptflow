@@ -1,0 +1,24 @@
+# Dependency directories
+node_modules/
+frontend/node_modules/
+frontend-legacy/node_modules/
+
+# Build outputs
+frontend/dist/
+dist/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
+# Environment and sensitive files
+.env
+.env.*
+cookies.txt
+users.json
+projects.json
+
+# Scratch and test files
+clean_db.js
+test_db_queries.js
+*.log
