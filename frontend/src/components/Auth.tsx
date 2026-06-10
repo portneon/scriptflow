@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { loginUser, registerUser, checkUsername, checkEmail } from '../services/api';
+// import { sign } from 'crypto';
 
 interface AuthProps {
   onSuccess: (username: string, isPremium: boolean) => void;
@@ -86,23 +87,21 @@ export const Auth: React.FC<AuthProps> = ({ onSuccess }) => {
           setCheckingUsername(false);
         }
       }
-      const delayDebounceFn = setTimeout(() => {
-        checkUsernameWithState();
-      }, 500);
-      return () => {
-        clearTimeout(delayDebounceFn);
-      }
     };
-    const delayDebounceFn2 = setTimeout(() => {
+
+    const delayDebounceFn = setTimeout(() => {
       checkUsernameWithState();
     }, 500);
-    return () => {
-      clearTimeout(delayDebounceFn2);
-    }
-  }
 
-  const handleEmailAvailablityCheck = (email: string) => {
-    if (!email) {
+    return () => {
+      clearTimeout(delayDebounceFn);
+    };
+  };
+
+
+
+  const handleEmailAvailablityCheck = (emailToCheck: string) => {
+    if (!emailToCheck) {
       setEmailAvailable(null);
       setEmailError(null);
       setCheckingEmail(false);
@@ -110,12 +109,12 @@ export const Auth: React.FC<AuthProps> = ({ onSuccess }) => {
     }
     setEmailAvailable(null);
     setEmailError(null);
-    setCheckingEmail(false);
+    setCheckingEmail(true);
 
     const checkEmailWithState = async () => {
       try {
-        const res = await checkEmail(email);
-        if (email.trim() === email) {
+        const res = await checkEmail(emailToCheck);
+        if (email.trim() === emailToCheck) {
           setEmailAvailable(res.available);
           if (!res.available) {
             setEmailError('Email is already taken.');
@@ -124,12 +123,12 @@ export const Auth: React.FC<AuthProps> = ({ onSuccess }) => {
           }
         }
       } catch (err: any) {
-        if (email.trim() === email) {
+        if (email.trim() === emailToCheck) {
           setEmailAvailable(null);
           setEmailError('Error checking email availability.');
         }
       } finally {
-        if (email.trim() === email) {
+        if (email.trim() === emailToCheck) {
           setCheckingEmail(false);
         }
       }
@@ -138,28 +137,35 @@ export const Auth: React.FC<AuthProps> = ({ onSuccess }) => {
     const delayDebounceFn2 = setTimeout(() => {
       checkEmailWithState();
     }, 500);
+    
     return () => {
       clearTimeout(delayDebounceFn2);
-    }
-  }
+    };
+  };
 
   React.useEffect(() => {
+    if (signupStep != 1) {
+      return;
+    }
     console.log("use effect working with signup step ", signupStep)
 
     const trimmedUsername = regUsername.trim();
-    const trimmedEmail = email.trim();
-    console.log("use effect working with signup step 3 ", "EM. = " + trimmedEmail, "UN = " + trimmedUsername)
 
+    return handleUsernameAvailablityCheck(trimmedUsername);
+  }, [regUsername, signupStep]);
+  /*
 
-    if (signupStep == 1) {
+  Adding extra useEffect just to make depency seprated for both the operations 
+  
 
-      handleUsernameAvailablityCheck(trimmedUsername);
-    } else if (signupStep == 4) {
-      handleEmailAvailablityCheck(trimmedEmail);
+  */
+  React.useEffect(() => {
+    if (signupStep != 4) {
+      return;
     }
 
-  }, [regUsername, email, signupStep]);
-
+    return handleEmailAvailablityCheck(email.trim());
+  }, [signupStep, email])
   // Ethereal background effect on mouse movement
   React.useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
@@ -333,7 +339,10 @@ export const Auth: React.FC<AuthProps> = ({ onSuccess }) => {
         return !!regUsername.trim() && usernameAvailable === true && !checkingUsername;
       }
       if (signupStep === 7) return !!regPassword.trim();
-      if (signupStep == 4) return emailAvailable === true && !checkingEmail;
+      if (signupStep == 4) {
+        if (!email.trim()) return true;
+        return emailAvailable === true && !checkingEmail;
+      }
       if (signupStep === 5) {
         return !!email.trim() || !!phone.trim();
       }

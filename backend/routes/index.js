@@ -17,6 +17,7 @@ export async function router(req, res, pathname, sendJson, readBody, url) {
     }
     // --- AUTH ROUTES ---
     if (pathname === '/api/me' && req.method === 'GET') {
+        console.log('Handling /api/me request');
         const user = getAuthorizedUser(req.headers);
         if (!user) {
             sendJson(401, { error: 'Unauthorized' });

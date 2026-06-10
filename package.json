@@ -1,16 +1,17 @@
 {
   "type": "module",
   "dependencies": {
+    "dotenv": "^17.4.2",
     "mysql2": "^3.22.4",
     "sequelize": "^6.37.8"
   },
   "devDependencies": {
-    "@types/node": "^20.0.0",
+    "@types/node": "^20.19.42",
     "typescript": "^5.0.0"
   },
   "scripts": {
     "build": "tsc && npm --prefix frontend run build",
-    "dev": "tsc -w & node backend/server.js & npm --prefix frontend run dev",
+    "dev": "tsc -w & node backend/server.ts & npm --prefix frontend run dev",
     "start": "npm run dev"
   }
 }

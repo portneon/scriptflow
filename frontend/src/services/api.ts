@@ -90,6 +90,7 @@ export async function registerUser(payload: {
 }
 
 export async function checkUsername(username: string): Promise<{ available: boolean }> {
+
   const res = await fetch(`/api/check-username?username=${encodeURIComponent(username)}`);
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || 'Failed to check username.');
