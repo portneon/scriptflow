@@ -15,7 +15,7 @@ export const MYSQL_CONFIG = {
   port: 3306,
   user: 'root',
   password: process.env.MYSQL_PASS,
-  database: 'scriptflow'
+  database: 'scriptflow_db'
 };
 
 
